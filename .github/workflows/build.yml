@@ -5,12 +5,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.22.0'
-      - run: flutter create.
-      - run: flutter pub add http
-      - run: |
+          channel: 'stable'
+          
+      - name: Create Flutter Project
+        run: flutter create --org com.maliknouman.fantasy.
+        
+      - name: Add HTTP Package
+        run: flutter pub add http
+        
+      - name: Write Main App
+        run: |
           cat > lib/main.dart << 'EOF'
           import 'package:flutter/material.dart';
           import 'package:http/http.dart' as http;
@@ -62,26 +70,26 @@ jobs:
                   backgroundColor: Colors.green[800],
                 ),
                 body: loading 
-               ? Center(child: CircularProgressIndicator(color: Colors.green))
-                  : matches.isEmpty 
-                ? Center(child: Text('No Live Matches Right Now'))
-                    : RefreshIndicator(
-                        onRefresh: getLiveMatches,
-                        child: ListView.builder(
-                          itemCount: matches.length,
-                          itemBuilder: (context, i) {
-                            var match = matches[i];
-                            return Card(
-                              margin: EdgeInsets.all(8),
-                              child: ListTile(
-                                leading: Icon(Icons.sports_cricket, color: Colors.green),
-                                title: Text(match['matchType']?? 'Live Match'),
-                                subtitle: Text('Pull to Refresh'),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
+             ? Center(child: CircularProgressIndicator(color: Colors.green))
+                : matches.isEmpty 
+             ? Center(child: Text('No Live Matches Right Now'))
+                : RefreshIndicator(
+                    onRefresh: getLiveMatches,
+                    child: ListView.builder(
+                      itemCount: matches.length,
+                      itemBuilder: (context, i) {
+                        var match = matches[i];
+                        return Card(
+                          margin: EdgeInsets.all(8),
+                          child: ListTile(
+                            leading: Icon(Icons.sports_cricket, color: Colors.green),
+                            title: Text(match['matchType']?? 'Live Match'),
+                            subtitle: Text('Pull to Refresh'),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 floatingActionButton: FloatingActionButton(
                   onPressed: getLiveMatches,
                   backgroundColor: Colors.green[800],
@@ -91,8 +99,12 @@ jobs:
             }
           }
           EOF
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+          
+      - name: Build APK
+        run: flutter build apk --release
+        
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: MalikNoumanFantasy-APK
           path: build/app/outputs/flutter-apk/app-release.apk
